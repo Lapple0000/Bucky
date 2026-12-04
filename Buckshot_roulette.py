@@ -413,6 +413,7 @@ def d_meds():
 
 def p_item_usage(ans):
     ans1 = item_list.index(ans)
+    print()
     if ans1 == 0:
         p_phone()
     elif ans1 == 1:
@@ -473,7 +474,122 @@ def d_item_usage2(item):
 
 
 
-
+def d_shoot():
+    global p_health, d_health, turn, d_cuff_active
+    d_knowledge()
+    p_turn_skip = False
+    l_count = 0
+    b_count = 0
+    for i in shotgun:
+        if i == l:
+            l_count += 1
+        elif i == b:
+            b_count += 1
+    shell_temp = shotgun.pop(0)
+    if not (d_knows_current or d_knows_all):
+        if l_count > b_count:
+            if not saw_active:
+                d_item_usage2('Saw')
+            print('The Dealer points the shotgun at you.\n')
+            w()
+            if shell_temp == b:
+                print('*Click*\n')
+                w()
+            elif shell_temp == l:
+                print('*Boom*\n')
+                w()
+                if saw_active:
+                    p_health -= 2
+                    print('You lose 2 health.\n')
+                    saw_active = False
+                elif not saw_active:
+                    p_health -= 1
+                    print('You lose 1 health.\n')
+            
+        elif b_count > l_count:
+            print('The Dealer points the shotgun at itself.\n')
+            w()
+            if shell_temp == b:
+                print('*Click*\n')
+                w()
+                print('Your turn is skipped.\n')
+                w()
+                p_turn_skip = True
+            elif shell_temp == l:
+                print('*Boom*\n')
+                w()
+                print('The Dealer loses 1 health.\n')
+                d_health -= 1
+        elif b_count == l_count:
+            dealer_decision = (random.randint(0,999)) % 2
+            if dealer_decision == 0:
+                if not saw_active:
+                    d_item_usage2('Saw')
+                print('The Dealer points the shotgun at you.\n')
+                w()
+                if shell_temp == b:
+                    print('*Click*\n')
+                    w()
+                elif shell_temp == l:
+                    print('*Boom*\n')
+                    w()
+                    if saw_active:
+                        p_health -= 2
+                        print('You lose 2 health.\n')
+                        saw_active = False
+                    elif not saw_active:
+                        p_health -= 1
+                        print('You lose 2 health.\n')
+            if dealer_decision == 1:
+                print('The Dealer points the shotgun at itself.\n')
+                w()
+                if shell_temp == b:
+                    print('*Click*\n')
+                    w()
+                    print('Your turn is skipped.\n')
+                    w()
+                    p_turn_skip = True
+                elif shell_temp == l:
+                    print('*Boom*\n')
+                    w()
+                    print('The Dealer loses 1 health.\n')
+                    d_health -= 1
+    
+    elif d_knows_all or d_knows_current:
+        if shell_temp == l:
+            if not saw_active:
+                d_item_usage2('Saw')
+            print('The Dealer points the shotgun at you.\n')
+            w()
+            print('*Boom*\n')
+            w()
+            if saw_active:
+                p_health -= 2
+                print('You lose 2 health.\n')
+                w()
+                saw_active = False
+            else:
+                p_health -= 1
+                print('You lose 1 health.\n')
+                w()
+        elif shell_temp == b:
+            print('The Dealer points the shotgun at itself.\n')
+            w()
+            p_turn_skip = True
+    
+    d_knowledge()
+    
+    saw_active = False
+                
+    if p_turn_skip:
+        turn = 2
+    
+    elif d_cuff_active:
+        turn = 2
+        d_cuff_active = False
+        
+    elif (not d_cuff_active) and (not p_turn_skip):
+        turn = 1
 
 
 
@@ -482,6 +598,8 @@ def dealer():
     global turn, d_cuff_active, p_cuff_active, l, b, shotgun
     while turn == 2:
         d_all()
+        if shotgun == []:
+            turn = 0
         #Healing items
         while d_health < max_health:
             #Cigs
@@ -550,7 +668,74 @@ def dealer():
             d_cuff_active = False
             
         else:
-            turn = 1
+            d_shoot()
+turn = 1 #temporary
+
+def p_shoot(answer):
+    print('\n')
+    d_knowledge()
+    shell_temp = shotgun.pop(0)
+    if answer == 'a':
+        print('You point the gun at The Dealer.\n')
+        w()
+        if shell_temp == l:
+            print('*Boom*\n')
+            w()
+            if saw_active:
+                print('The Dealer loses 2 health.\n')
+                w()
+                d_health -= 2
+            else:
+                print('The Dealer loses 1 health.\n')
+                w()
+                d_health -= 1
+        elif shell_temp == b:
+            print('*Click*\n')
+            w()
+    elif answer == 'b':
+        print('You point the gun at yourself.\n')
+        if shell_temp == l:
+            print('*Boom*\n')
+            w()
+            if saw_active:
+                print('You lose 2 health.\n')
+                w()
+                d_health -= 2
+            else:
+                print('You lose 1 health.\n')
+                w()
+                d_health -= 1
+        
+    saw_active = False
+    
+
 
 def player():
     global turn, d_cuff_active, p_cuff_active, l, b, shotgun
+    while turn == 1:
+        print('''\nIt's your turn. What would you like to do?''')
+        answer = input('''
+A. Shoot The Dealer
+B. Shoot Yourself
+C. Check Health
+D. Check Dealer's items
+E. Use An Item
+''').lower()
+        if answer == ('a' or 'b'):
+            p_shoot(answer)
+        elif answer == 'c':
+            print(f'The Dealer has {d_health} health.\nYou have {p_health} health.\n')
+        elif answer == 'd':
+            print('\n')
+            print('The Dealer has:\n')
+            w()
+            for i in d_inventory:
+                print(i)
+        print()
+        w()
+        
+shotgun = [b, l]
+get_health()
+print(p_health, d_health)
+d_shoot()
+print(p_health, d_health)
