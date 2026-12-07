@@ -10,18 +10,19 @@ inverter--
 phone--
 medicine--
 '''
-letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
 import time
 import random
 import shotgun_possibilities
+from string import ascii_uppercase as q
+letters = list(q)
 
 def w():
     time.sleep(2)
-'''shotgun = []
+shotgun = []
 def load_shotgun(): #permenant assignment
     global shotgun
     shotgun = shotgun_possibilities.load_shotgun()
-load_shotgun() #temporary''' #temporary disable
+
 
 
 def p_item_removal(item):
@@ -44,8 +45,8 @@ b = 'Blank'
 d_knows_all = False
 d_knows_current = False
 item_list = ['Burner Phone', "Magnifying Glass", "Handcuffs", "Inverter", 'Can of Beer', 'Saw', 'Pack of Cigarettes', 'Expired Medicine Tablet', 'Adrenaline']
-d_inventory = ['Burner Phone', "Magnifying Glass", "Handcuffs", "Inverter", 'Can of Beer', 'Pack of Cigarettes', 'Expired Medicine Tablet', 'Adrenaline']
-p_inventory = ['Burner Phone', "Magnifying Glass", "Handcuffs", "Inverter", 'Can of Beer', 'Pack of Cigarettes', 'Expired Medicine Tablet', 'Adrenaline']
+d_inventory = []
+p_inventory = []
 d_adr_inventory = []
 def adr_inventory():
     global d_adr_inventory, d_inventory, p_inventory
@@ -111,7 +112,6 @@ def d_knowledge():
     d_all()
             
     
-shotgun = [b, l, l, b, b] #temporary
 
 def p_magnify():
     print('You smash the magnifying glass and look in the chamber...\n')
@@ -669,9 +669,10 @@ def dealer():
             
         else:
             d_shoot()
-turn = 1 #temporary
 
 def p_shoot(answer):
+    global p_cuff_active, saw_active, p_health, d_health, turn
+    d_turn_skip = False
     print('\n')
     d_knowledge()
     shell_temp = shotgun.pop(0)
@@ -700,18 +701,34 @@ def p_shoot(answer):
             if saw_active:
                 print('You lose 2 health.\n')
                 w()
-                d_health -= 2
+                p_health -= 2
             else:
                 print('You lose 1 health.\n')
                 w()
-                d_health -= 1
-        
+                p_health -= 1
+        elif shell_temp == b:
+            print('*Click*\n')
+            w()
+            print("You skip The Dealer's turn")
+            w()
+            d_turn_skip = True
+            
     saw_active = False
+    
+    if d_turn_skip:
+        turn = 1
+    elif p_cuff_active:
+        turn = 1
+        p_cuff_active = False
+    else:
+        turn = 2
     
 
 
 def player():
-    global turn, d_cuff_active, p_cuff_active, l, b, shotgun
+    global turn, d_cuff_active, p_cuff_active, shotgun
+    if shotgun == []:
+        turn = 0
     while turn == 1:
         print('''\nIt's your turn. What would you like to do?''')
         answer = input('''
@@ -724,18 +741,85 @@ E. Use An Item
         if answer == ('a' or 'b'):
             p_shoot(answer)
         elif answer == 'c':
-            print(f'The Dealer has {d_health} health.\nYou have {p_health} health.\n')
+            print(f'\nThe Dealer has {d_health} health.\nYou have {p_health} health.\n')
         elif answer == 'd':
             print('\n')
-            print('The Dealer has:\n')
-            w()
-            for i in d_inventory:
-                print(i)
+            if d_inventory != []:
+                print('The Dealer has:\n')
+                w()
+                for i in d_inventory:
+                    print(i)
+            else:
+                print('The Dealer has no items.\n')
+        elif answer == 'e':
+            print('\n')
+            if p_inventory != []:
+                picking_item = True
+                while picking_item:
+                    print('Pick your item:\n\n')
+                    w()
+                    letter_index = 0
+                    for i in p_inventory:
+                        print(f'{letters[letter_index]}. {i}')
+                        letter_index += 1
+                    print(f'\n{letters[letter_index]}. BACK TO CHOICES\n')
+                    choice = input().upper()
+#                     print(letter_index)
+#                     print(letters[letter_index])
+#                     print(letters[0: letter_index + 1])
+                    if choice in letters[0: letter_index + 1]:
+                        if choice == letters[letter_index]:
+                            print('\n')
+                            picking_item = False
+                        else:
+                            p_item_usage(p_inventory[letters.index(choice)])
+                            picking_item = False
+                    else:
+                        print('That is not an option\n')
+                        w()
+                
+            else:
+                print('You have no items.')
         print()
         w()
         
-shotgun = [b, l]
-get_health()
-print(p_health, d_health)
-d_shoot()
-print(p_health, d_health)
+#CODING THE GAME LETS GOO IM ALMOST FINISHED!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+game = True
+
+
+print('''
+██╗    ██╗███████╗██╗      ██████╗ ██████╗ ███╗   ███╗███████╗
+██║    ██║██╔════╝██║     ██╔════╝██╔═══██╗████╗ ████║██╔════╝
+██║ █╗ ██║█████╗  ██║     ██║     ██║   ██║██╔████╔██║█████╗
+██║███╗██║██╔══╝  ██║     ██║     ██║   ██║██║╚██╔╝██║██╔══╝
+╚███╔███╔╝███████╗███████╗╚██████╗╚██████╔╝██║ ╚═╝ ██║███████╗
+ ╚══╝╚══╝ ╚══════╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝╚══════╝
+''')
+w()
+print('\n\n')
+time.sleep(0.5)
+print('\n\n')
+time.sleep(0.5)
+print('\n\n')
+time.sleep(0.5)
+guy = input('I will not explain the rules.\n\nInsert any input to continue').lower()
+
+turn = 0
+first_time = True
+
+def get_items():
+    item_count = random.randint(0,999999) % 8
+    
+    for i in range((item_count + 1)):
+        print()
+    
+
+while game:
+    while turn == 0:
+        get_health()
+        load_shotgun()
+        
+    while turn == 1:
+        player()
+    while turn == 2:
+        dealer()
