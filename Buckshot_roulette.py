@@ -65,7 +65,7 @@ def get_health():
     d_health = max_health
     p_health = max_health
     
-#this is gonna fucking suck. Coding dealer prediction bullshit
+#this is gonna ing suck. Coding dealer prediction bull
 d_knows = []
 l_amt = 0
 b_amt = 0
@@ -192,7 +192,7 @@ def d_phone():
     time.sleep(2)
     
     if len(shotgun) <= 2:
-        print('[The Dealer]: Shit...\n')
+        print('[The Dealer]: ...\n')
         w()
         print('''Also shouldn't happen btw''')
         
