@@ -848,6 +848,11 @@ shotgun = []
 while game:
     
     while turn == 4:
+        d_inventory = []
+        p_inventory = []
+        d_health = 0
+        p_health = 0
+        shotgun = []
         w()
         print('\n'*67)
         w()
