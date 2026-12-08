@@ -16,6 +16,8 @@ from shotgun_possibilities import load_shotgun as load_shotgun
 from string import ascii_uppercase as q
 letters = list(q)
 
+d_items_used = 0
+
 def w():
     time.sleep(2)
 shotgun = []
@@ -251,17 +253,14 @@ def p_cuff():
         
 def d_cuff():
     global d_cuff_active
-    if not d_cuff_active:
+    while not d_cuff_active:
         print('The Dealer takes a pair of handcuffs and puts them on you.\n')
         w()
         print("Your next turn will be skipped.\n")
         w()
         d_item_removal('Handcuffs')
         d_cuff_active = True
-    elif d_cuff_active:
-        print('This should not happen. Dealer is trying to use handcuffs when handcuffs are already in use\n')
-        w()
-
+        
 def p_cig():
     global p_health, d_health, max_health
     print('You smoke a cigarette...\n')
@@ -431,6 +430,8 @@ def p_item_usage(ans):
         p_adrenaline()
 
 def d_item_usage(ans):
+    global d_items_used
+    d_items_used += 1
     ans1 = item_list.index(ans)
     if ans1 == 0:
         d_phone()
@@ -577,11 +578,17 @@ def d_shoot():
     d_knowledge()
     
     saw_active = False
+    
+    if shotgun == []:
+        if (d_health <= 0) or (p_health <= 0):
+            turn = 4
+        else:
+            turn = 0
                 
-    if p_turn_skip:
+    elif p_turn_skip:
         p_turn_skip = False
     
-    elif d_cuff_active:
+    elif d_cuff_active and (not p_turn_skip):
         d_cuff_active = False
         
     elif (not d_cuff_active) and (not p_turn_skip):
@@ -591,33 +598,41 @@ def d_shoot():
 
 #time to code the dealer
 def dealer():
-    global turn, d_cuff_active, p_cuff_active, l, b, shotgun
-    while turn == 2:
-        d_all()
-        if shotgun == []:
+    global turn, d_cuff_active, p_cuff_active, l, b, shotgun, d_items_used
+    if shotgun == []:
             turn = 0
+    while turn == 2:
+        d_items_used = 0
+        d_all()
         #Healing items
         while d_health < max_health:
             #Cigs
             d_item_usage2('Pack of Cigarettes')
             #Meds
             if 'Pack of Cigarettes' not in d_adr_inventory: #meds is an exception to the item_usage2 thing
-                if 'Expired Medicine Tablet' in d_adr_inventory:
-                    if 'Expired Medicine Tablet' not in d_inventory:
-                        if 'Adrenaline' in d_inventory:
-                            if d_health == 1:
-                                break
-                            elif d_health > 1:
-                                d_adrenaline('Expired Medicine Tablet')
-                        elif 'Adrenaline' not in d_inventory:
-                            break
-                    elif 'Expired Medicine Tablet' in d_inventory:
-                        if d_health == 1:
-                            break
-                        elif d_health > 1:
-                            d_item_usage('Expired Medicine Tablet')
-                else:
+                if d_health == 1:
                     break
+                else:
+                    temp_health = d_item_usage2('Expired Medicine Tablet')
+            if not temp_health:
+                break
+                
+#                 if 'Expired Medicine Tablet' in d_adr_inventory:
+#                     if 'Expired Medicine Tablet' not in d_inventory:
+#                         if 'Adrenaline' in d_inventory:
+#                             if d_health == 1:
+#                                 break
+#                             elif d_health > 1:
+#                                 d_adrenaline('Expired Medicine Tablet')
+#                         elif 'Adrenaline' not in d_inventory:
+#                             break
+#                     elif 'Expired Medicine Tablet' in d_inventory:
+#                         if d_health == 1:
+#                             break
+#                         elif d_health > 1:
+#                             d_item_usage('Expired Medicine Tablet')
+#                 else:
+#                     break
         #Revealing items
         while not d_knows_current:
             
@@ -627,11 +642,12 @@ def dealer():
             
             if not (a or b):
                 break
+        
+        if shotgun != []:
+            if ('Inverter' in d_adr_inventory) and (d_knows_current) and (shotgun[0] == b):
+                d_item_usage2('Inverter')
             
-        if ('Inverter' in d_adr_inventory) and (d_knows_current) and (shotgun[0] == b):
-            d_item_usage2('Inverter')
-            
-        while (d_knows_current) and (('Inverter' not in d_inventory) or (('Inverter' not in d_adr_inventory) or ('Adrenaline' not in d_inventory))):
+        while (d_knows_current) and (('Inverter' not in d_inventory) or ((('Inverter' not in d_adr_inventory) and ('Adrenaline' not in d_inventory)))):
             if shotgun != []:
                 if shotgun[0] == b:
                     if 'Can of Beer' in d_adr_inventory:
@@ -653,16 +669,23 @@ def dealer():
             if (d_knows_current and (shotgun[0] == l) and (not saw_active)):
                 d_item_usage2('Saw')
             
-        if not d_cuff_active:
+        
+        if ('Handcuffs' in d_inventory) and (not d_cuff_active):
             d_item_usage2('Handcuffs')
+        
             
         if shotgun == []:
             turn = 0
             d_cuff_active = False
             
-        elif d_cuff_active and (shotgun != []):
-            d_cuff_active = False
-            
+        if d_adr_inventory == []:
+            break
+        
+        if d_items_used > 0:
+            if shotgun == []:
+                turn = 0
+            else:
+                continue
         else:
             d_shoot()
 
@@ -716,7 +739,7 @@ B. Shoot Yourself?
             elif shell_temp == b:
                 print('*Click*\n')
                 w()
-                print("You skip The Dealer's turn")
+                print("You skip The Dealer's turn.")
                 w()
                 d_turn_skip = True
             choice = False
@@ -726,7 +749,13 @@ B. Shoot Yourself?
             print('')
     saw_active = False
     
-    if d_turn_skip:
+    if shotgun == []:
+        if (d_health <= 0) or (p_health <= 0):
+            turn = 4
+        else:
+            turn = 0
+    
+    elif d_turn_skip:
         turn = 1
     elif p_cuff_active:
         turn = 1
@@ -737,7 +766,7 @@ B. Shoot Yourself?
 
 
 def player():
-    global turn, d_cuff_active, p_cuff_active, shotgun
+    global turn, d_cuff_active, p_cuff_active, shotgun, d_inventory
     if shotgun == []:
         turn = 0
     while turn == 1:
@@ -761,6 +790,40 @@ D. Use An Item
                     print(i)
             else:
                 print('The Dealer has no items.\n')
+        elif answer1 == 'debug':
+            print(shotgun)
+            print()
+            print(p_health, d_health)
+        elif answer1 == 'set shotgun':
+            shell_choosing = True #debug thing here
+            while shell_choosing:
+                shell = input()
+                if shell == 'clear':
+                    d_inventory = []
+                if shell == 'done':
+                    shell_choosing = False
+                else:
+                    shotgun.append(shell)
+        elif answer1 == 'give dealer item':
+            item_choosing = True
+            while item_choosing:
+                item = input()
+                if item == 'clear':
+                    d_inventory = []
+                if item == 'done':
+                    item_choosing = False
+                else:
+                    d_inventory.append(item)
+        elif answer1 == 'give me item':
+            item_choosing = True
+            while item_choosing:
+                item = input()
+                if item == 'clear':
+                    p_inventory = []
+                if item == 'done':
+                    item_choosing = False
+                else:
+                    p_inventory.append(item)
         elif answer1 == 'd':
             print('\n')
             if p_inventory != []:
@@ -927,6 +990,8 @@ while game:
         saw_active = False
         p_cuff_active = False
         d_cuff_active = False
+        l_amt = 0
+        b_amt = 0
         d_knowledge()
         get_health()
         shotgun = load_shotgun()
@@ -964,6 +1029,8 @@ while game:
         saw_active = False
         p_cuff_active = False
         d_cuff_active = False
+        l_amt = 0
+        b_amt = 0
         d_knowledge()
         shotgun = load_shotgun()
         w()
