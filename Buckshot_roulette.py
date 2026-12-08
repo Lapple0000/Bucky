@@ -677,8 +677,8 @@ def p_shoot():
         answer = input('''
 Do you want to:
 
-A. Shoot Yourself?
-B. Shoot the Dealer?
+A. Shoot The Dealer?
+B. Shoot Yourself?
     ''').lower()
         print()
         if answer == 'a':
@@ -701,6 +701,7 @@ B. Shoot the Dealer?
             choice = False
         elif answer == 'b':
             print('You point the gun at yourself.\n')
+            w()
             if shell_temp == l:
                 print('*Boom*\n')
                 w()
@@ -918,6 +919,9 @@ while game:
                 quit()
                 
     while turn == 3:
+        saw_active = False
+        p_cuff_active = False
+        d_cuff_active = False
         d_knowledge()
         get_health()
         shotgun = load_shotgun()
@@ -952,6 +956,9 @@ while game:
             turn = 4
         
     while turn == 0:
+        saw_active = False
+        p_cuff_active = False
+        d_cuff_active = False
         d_knowledge()
         shotgun = load_shotgun()
         w()
