@@ -766,7 +766,7 @@ B. Shoot Yourself?
 
 
 def player():
-    global turn, d_cuff_active, p_cuff_active, shotgun, d_inventory
+    global turn, d_cuff_active, p_cuff_active, shotgun, d_inventory, p_inventory
     if shotgun == []:
         turn = 0
     while turn == 1:
